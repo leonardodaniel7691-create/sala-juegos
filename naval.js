@@ -11,6 +11,71 @@ injectCSS(`
 MODS.naval=(()=>{
   const N=10,FLEET=[5,4,3,3,2];
   const IDX=(x,y)=>y*N+x;
+
+  /* ----- Sonidos de Batalla naval (solo este archivo) ----- */
+  let nctx=null;
+  const audioCtx=()=>{
+    if(!nctx)nctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(nctx.state=='suspended')nctx.resume();
+    return nctx;
+  };
+  const isMuted=()=>typeof muted!=='undefined'&&muted;
+  function noiseBuf(c,d){
+    const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),ch=b.getChannelData(0);
+    for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+    return b;
+  }
+  function boom(){ // impacto: estallido con grave
+    if(isMuted())return;
+    const c=audioCtx(),t=c.currentTime;
+    const src=c.createBufferSource();src.buffer=noiseBuf(c,.7);
+    const lp=c.createBiquadFilter();lp.type='lowpass';
+    lp.frequency.setValueAtTime(1400,t);lp.frequency.exponentialRampToValueAtTime(120,t+.6);
+    const g=c.createGain();g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+.75);
+    src.connect(lp);lp.connect(g);g.connect(c.destination);src.start(t);
+    const o=c.createOscillator(),og=c.createGain();
+    o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(35,t+.45);
+    og.gain.setValueAtTime(.75,t);og.gain.exponentialRampToValueAtTime(.001,t+.55);
+    o.connect(og);og.connect(c.destination);o.start(t);o.stop(t+.55);
+  }
+  function splash(){ // agua: revoloteo de gotas y siseo
+    if(isMuted())return;
+    const c=audioCtx(),t=c.currentTime;
+    const src=c.createBufferSource();src.buffer=noiseBuf(c,.55);
+    const bp=c.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.2;
+    bp.frequency.setValueAtTime(2600,t);bp.frequency.exponentialRampToValueAtTime(700,t+.5);
+    const g=c.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);
+    src.connect(bp);bp.connect(g);g.connect(c.destination);src.start(t);
+    for(let k=0;k<7;k++){
+      const s=t+.05+Math.random()*.4,o=c.createOscillator(),og=c.createGain();
+      o.type='sine';o.frequency.setValueAtTime(900+Math.random()*1200,s);o.frequency.exponentialRampToValueAtTime(400,s+.06);
+      og.gain.setValueAtTime(.09,s);og.gain.exponentialRampToValueAtTime(.001,s+.07);
+      o.connect(og);og.connect(c.destination);o.start(s);o.stop(s+.08);
+    }
+  }
+  function sink(){ // barco hundido: tono que baja y burbujeo
+    if(isMuted())return;
+    const c=audioCtx(),t=c.currentTime;
+    const o=c.createOscillator(),g=c.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(380,t);o.frequency.exponentialRampToValueAtTime(55,t+1.6);
+    g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+1.7);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1.7);
+    const src=c.createBufferSource();src.buffer=noiseBuf(c,1.6);
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
+    const ng=c.createGain();ng.gain.setValueAtTime(.4,t);ng.gain.exponentialRampToValueAtTime(.001,t+1.6);
+    src.connect(lp);lp.connect(ng);ng.connect(c.destination);src.start(t);
+    for(let k=0;k<6;k++){
+      const s=t+.25+k*.18+Math.random()*.1,o2=c.createOscillator(),og=c.createGain();
+      o2.type='sine';o2.frequency.setValueAtTime(300+Math.random()*300,s);o2.frequency.exponentialRampToValueAtTime(700,s+.1);
+      og.gain.setValueAtTime(.07,s);og.gain.exponentialRampToValueAtTime(.001,s+.12);
+      o2.connect(og);og.connect(c.destination);o2.start(s);o2.stop(s+.13);
+    }
+  }
+  function playShot(r){
+    if(r=='agua'){splash();return}
+    boom();
+    if(r=='hundido')setTimeout(sink,450);
+  }
   const NHTML=`
   <div class="card"><div class="tStatus" id="nSt"></div><div class="muted" id="nNote" style="text-align:center"></div></div>
   <div class="card"><h2>🚢 Tu flota</h2><div class="ngrid" id="nMine"></div>
@@ -62,6 +127,7 @@ MODS.naval=(()=>{
     if(!canFire()||S.ev[i])return;
     if(S.mode=='online'){S.myTurn=false;S.pending=i;c.send({type:'shot',i});render();return}
     const res=receive(S.cpu,i);
+    playShot(res.r);
     S.ev[i]=res.r=='agua'?'miss':'hit';
     S.msg=res.r=='hundido'?'¡Hundiste un barco de '+res.len+'!':res.r=='tocado'?'¡Tocado!':'Agua';
     if(res.fin){finish(true);return}
@@ -77,6 +143,7 @@ MODS.naval=(()=>{
     if(S.over||S.phase!='play')return;
     const i=aiPick();
     const res=receive(S.my,i);
+    playShot(res.r);
     if(res.r!='agua'){
       const x=i%N,y=Math.floor(i/N);
       [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<N&&yy<N&&!S.my.shots[IDX(xx,yy)])S.aiQ.push(IDX(xx,yy))});
@@ -166,12 +233,14 @@ MODS.naval=(()=>{
         if(S.phase!='play'||S.over)return;
         const res=receive(S.my,d.i);
         if(!res)return;
+        playShot(res.r);
         c.send({type:'res',i:d.i,r:res.r,fin:res.fin,len:res.len});
         S.msg=res.r=='hundido'?'Te hundieron un barco de '+res.len:res.r=='tocado'?'Te tocaron un barco':'Tu rival falló';
         if(res.fin){finish(false);return}
         S.myTurn=true;render();return;
       }
       if(d.type=='res'){
+        playShot(d.r);
         S.ev[d.i]=d.r=='agua'?'miss':'hit';S.pending=null;S.myTurn=false;
         S.msg=d.r=='hundido'?'¡Hundiste un barco de '+d.len+'!':d.r=='tocado'?'¡Tocado!':'Agua';
         if(d.fin){finish(true);return}
