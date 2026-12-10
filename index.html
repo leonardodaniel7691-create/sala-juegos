@@ -287,7 +287,7 @@ function loadGame(id){
     if(MODS[id])return ok();
     const g=GAMES.find(x=>x.id==id);
     const s=document.createElement('script');
-    s.src='juegos/'+id+'.js?v='+(g?g.v:1);
+    s.src=id+'.js?v='+(g?g.v:1);
     s.onload=()=>MODS[id]?ok():err(new Error('sin módulo'));
     s.onerror=()=>err(new Error('no se pudo cargar'));
     document.head.appendChild(s);
