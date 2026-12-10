@@ -34,39 +34,32 @@ h2{font-size:1rem;margin:0 0 10px;color:#c9c0f5}
 #vctl{position:absolute;left:10px;bottom:10px;z-index:3;display:flex;gap:6px}
 #vctl button{padding:8px 10px;border-radius:12px;border:2px solid #4b4285;background:#2a2250;color:#fff;font-size:1.1rem;cursor:pointer}
 #st{text-align:center;min-height:1.4em;color:#d9d3ff;margin-top:8px}
-.score{display:flex;gap:8px;text-align:center;margin-bottom:6px}
-.score div{flex:1;padding:10px 6px;border-radius:18px;background:#2a2250;border:2px solid #4b4285;font-size:.85rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.score div.turn{border-color:#a58bff;animation:tp 1.2s ease-in-out infinite}
-@keyframes tp{50%{transform:scale(1.04)}}
-.score b{display:block;font-size:1.6rem}
 .tStatus{text-align:center;font-size:1.2rem;font-weight:700;min-height:1.8em;margin:6px 0}
-.wrap{position:relative;aspect-ratio:1;margin-bottom:12px}
-.board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;height:100%}
-.cell{border-radius:18px;background:#2a2250;border:2px solid #4b4285;font-size:min(16vw,5rem);font-weight:800;line-height:1;padding:0;cursor:pointer}
-.cell.win{background:#6b5a10}
-.cell.hint{outline:3px dashed #a58bff;outline-offset:-6px}
-.pop{animation:pop .3s ease}
-@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
-.svgline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.dl{animation:draw .5s ease forwards}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.ngrid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin-top:6px}
-.nc{aspect-ratio:1;background:#2a2250;border:1px solid #4b4285;border-radius:3px;padding:0;color:#fff;font-size:.75rem;cursor:pointer;min-width:0;line-height:1}
-.nc.off{cursor:default}
-.nc.sh{background:#6f5fc9}
-.nc.miss{background:#3a3070}
-.nc.hit{background:#e53935}
-.dboard{display:grid;grid-template-columns:repeat(8,1fr);border:4px solid #4b4285;border-radius:12px;overflow:hidden}
-.dsq{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;min-width:0}
-.dsq.dark{background:#4a3c8a}
-.dsq.light{background:#c9bfee;cursor:default}
-.dsq.sel{outline:3px solid #ffd54f;outline-offset:-3px}
-.dsq.tgt{outline:3px dashed #7bd389;outline-offset:-5px}
-.pc{width:74%;height:74%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:#222;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
-.pc.w{background:#fff}
-.pc.b{background:#e53935;color:#fff}
 .conf{position:fixed;top:-12px;width:9px;height:13px;border-radius:2px;animation:fall 2.2s linear forwards;z-index:9;pointer-events:none}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+/* ===== Tema visual: Neón Galaxia ===== */
+body{background:linear-gradient(135deg,#120a2e,#2a0f4f,#0b2a4a,#1a0b3a,#120a2e);background-size:300% 300%;animation:bgshift 18s ease infinite}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(#ffffff80 1px,transparent 1.5px),radial-gradient(#5ff0ff66 1px,transparent 1.5px);background-size:53px 53px,89px 89px;animation:twinkle 40s linear infinite;pointer-events:none;z-index:-1;opacity:.5}
+@keyframes bgshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes twinkle{to{background-position:530px 530px,890px 890px}}
+h1{background:linear-gradient(90deg,#ff6bd6,#a58bff,#5ff0ff,#ff6bd6);background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite;filter:drop-shadow(0 0 10px rgba(255,107,214,.35))}
+h1 .ico{-webkit-text-fill-color:initial}
+@keyframes shine{to{background-position:300% center}}
+.card{background:rgba(30,20,70,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(165,139,255,.4);box-shadow:0 0 18px rgba(165,139,255,.18),inset 0 0 22px rgba(255,255,255,.03);animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
+.btn,.chip,.cb,.sec,.big{transition:transform .15s,box-shadow .25s,background .25s}
+.btn:active,.chip:active,.cb:active,.sec:active,.big:active{transform:scale(.95)}
+.btn:hover,.chip:hover,.cb:hover,.sec:hover{box-shadow:0 0 12px rgba(95,240,255,.45)}
+.big{background:linear-gradient(90deg,#ff6bd6,#7a5cff);border-color:transparent;box-shadow:0 0 18px rgba(255,107,214,.45)}
+.big:hover{box-shadow:0 0 26px rgba(255,107,214,.7)}
+.chip.on,.cb.on{box-shadow:0 0 14px rgba(165,139,255,.8)}
+.inp{background:rgba(10,5,30,.5)}
+.dboard,.game{box-shadow:0 0 16px rgba(165,139,255,.25)}
+.game.sel{box-shadow:0 0 20px rgba(255,107,214,.5)}
+.dot.on{box-shadow:0 0 10px #2ecc71}
+#st{text-shadow:0 0 8px rgba(95,240,255,.6)}
+.tStatus{text-shadow:0 0 10px rgba(255,107,214,.5)}
 </style></head><body><main>
 <h1>🎮 Sala de juegos <button class="ico" id="mute" aria-label="Sonido">🔊</button></h1>
 
@@ -228,7 +221,7 @@ function attach(c){
   c.on('data',d=>{
     if(d.t=='hi'){rival=d.n;st('Conectado con '+d.n);showRoom()}
     if(d.t=='game'){if(d.g)mountGame(d.g);else closeGame()}
-    if(d.t=='g'&&cur&&cur.net)cur.net(d.d);
+    if(d.t=='g'){if(cur&&cur.net)cur.net(d.d);else queued.push(d.d)}
   });
   c.on('close',()=>{conn=null;rival=null;st('El rival salió de la sala');showRoom()});
 }
@@ -279,16 +272,42 @@ function invite(f){
 
 /* ===== Menú de juegos y registro de módulos ===== */
 const MODS={};
-const PENDING=[];
+/* Cada juego vive en juegos/<id>.js. Sube la versión (v) al cambiarlo para que el navegador lo recargue. */
+const GAMES=[
+  {id:'triqui',name:'Triqui',icon:'⭕❌',ok:true,v:1},
+  {id:'naval',name:'Batalla naval',icon:'🚢',ok:true,v:1},
+  {id:'damas',name:'Damas',icon:'♟️',ok:true,v:1}
+];
+let queued=[];
+function injectCSS(css){
+  const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+}
+function loadGame(id){
+  return new Promise((ok,err)=>{
+    if(MODS[id])return ok();
+    const g=GAMES.find(x=>x.id==id);
+    const s=document.createElement('script');
+    s.src='juegos/'+id+'.js?v='+(g?g.v:1);
+    s.onload=()=>MODS[id]?ok():err(new Error('sin módulo'));
+    s.onerror=()=>err(new Error('no se pudo cargar'));
+    document.head.appendChild(s);
+  });
+}
 function selectGame(id){
   if(role=='guest')return;
   if(linked())conn.send({t:'game',g:id});
   mountGame(id);
 }
-function mountGame(id){
+async function mountGame(id){
   if(cur&&cur.unmount)cur.unmount();
-  game=id;cur=MODS[id]||null;
+  game=id;cur=null;queued=[];
+  $('gamebox').innerHTML='<div class="card muted">Cargando juego…</div>';
+  try{await loadGame(id)}catch(e){
+    $('gamebox').innerHTML='<div class="card muted">No se pudo cargar el juego. Revisa tu conexión y vuelve a intentar.</div>';
+    game=null;renderGames();return;
+  }
   $('gamebox').innerHTML='';
+  cur=MODS[id]||null;
   if(cur){
     const head=document.createElement('div');head.className='card';
     head.innerHTML='<div class="row" style="margin:0;justify-content:space-between"><b></b><button class="btn" style="flex:0 0 auto">✖ Cerrar juego</button></div>';
@@ -297,12 +316,13 @@ function mountGame(id){
     $('gamebox').appendChild(head);
     const body=document.createElement('div');body.id='gamebody';$('gamebox').appendChild(body);
     cur.mount(body,ctx);
+    queued.splice(0).forEach(m=>{if(cur&&cur.net)cur.net(m)});
   }
   renderGames();
 }
 function renderGames(){
   const box=$('games');box.innerHTML='';
-  Object.values(MODS).concat(PENDING).forEach(g=>{
+  GAMES.forEach(g=>{
     const d=document.createElement('div');d.className='game'+(game==g.id?' sel':'');
     d.innerHTML='<div class="e"></div><b></b><small></small>';
     d.querySelector('.e').textContent=g.icon;
@@ -316,617 +336,6 @@ function renderGames(){
     row.appendChild(b);d.appendChild(row);box.appendChild(d);
   });
 }
-
-/* ===== Juego: Triqui (módulo) ===== */
-MODS.triqui=(()=>{
-  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  const win=a=>{for(const l of L)if(a[l[0]]&&a[l[0]]==a[l[1]]&&a[l[0]]==a[l[2]])return l;return null};
-  const empt=a=>a.map((v,i)=>v?-1:i).filter(i=>i>=0);
-  const other=s=>s=='X'?'O':'X';
-  const sym=s=>s=='X'?'❌':'⭕';
-  let box,c,S,cells=[];
-  const q=s=>box.querySelector(s);
-  const need=()=>(S.bo+1)/2;
-  const cpuSym=()=>other(S.me);
-  const nameOf=s=>S.mode=='cpu'?(s==S.me?c.name():'Máquina 🤖'):(s==S.me?c.name():(c.rival()||'Rival'));
-
-  const HTML=`
-  <div class="card" id="tS">
-   <div class="lbl">Modo</div>
-   <div class="row"><button class="chip on" data-m="cpu">🤖 Contra la máquina</button><button class="chip" data-m="online">🌐 En línea</button></div>
-   <div id="tCpu">
-    <div class="lbl">Dificultad</div>
-    <div class="row"><button class="chip" data-d="0">😊 Fácil</button><button class="chip on" data-d="1">🙂 Medio</button><button class="chip" data-d="2">😎 Imposible</button></div>
-    <div class="lbl">Tú juegas con</div>
-    <div class="row"><button class="chip on" data-s="X">❌</button><button class="chip" data-s="O">⭕</button></div>
-   </div>
-   <div class="lbl">Colores</div>
-   <div class="row"><button class="cb on" data-c="X:Rojo">❌ Rojo</button><button class="cb" data-c="X:Azul">❌ Azul</button></div>
-   <div class="row"><button class="cb" data-c="O:Rojo">⭕ Rojo</button><button class="cb on" data-c="O:Azul">⭕ Azul</button></div>
-   <div class="lbl">Serie</div>
-   <div class="row"><button class="chip" data-b="1">1 partida</button><button class="chip on" data-b="3">Mejor de 3</button><button class="chip" data-b="5">Mejor de 5</button></div>
-   <div class="lbl">Quién empieza</div>
-   <div class="row"><button class="chip on" data-f="X">❌</button><button class="chip" data-f="O">⭕</button><button class="chip" data-f="azar">🎲 Azar</button></div>
-   <button class="big" id="tGo">▶ Empezar</button>
-   <div class="muted" id="tMsg" style="text-align:center;margin-top:6px"></div>
-  </div>
-  <div class="card hide" id="tG">
-   <div class="score"><div id="tP1"></div><div id="tPd"></div><div id="tP2"></div></div>
-   <div class="muted" id="tSerie" style="text-align:center"></div>
-   <div class="tStatus" id="tStatus"></div>
-   <div class="wrap"><div class="board" id="tBoard"></div><svg class="svgline" id="tLine" viewBox="0 0 300 300"></svg></div>
-   <div class="row"><button class="sec" id="tHint">💡 Pista</button><button class="sec" id="tUndo">↩️ Deshacer</button></div>
-   <button class="big" id="tAgain">🔄 Siguiente partida</button>
-   <button class="sec" id="tBack" style="width:100%">⚙️ Cambiar ajustes</button>
-  </div>`;
-
-  function paintCells(){
-    cells.forEach((el,i)=>{el.textContent=S.b[i]?sym(S.b[i]):'';el.className='cell';el.style.color=S.b[i]?S.cfg[S.b[i]]:''});
-  }
-  function render(){
-    q('#tP1').innerHTML=`<b style="color:${S.cfg.X}">${S.sw.X}</b>${sym('X')} ${nameOf('X')}`;
-    q('#tP2').innerHTML=`<b style="color:${S.cfg.O}">${S.sw.O}</b>${sym('O')} ${nameOf('O')}`;
-    q('#tPd').innerHTML=`<b>${S.dr}</b>Empates`;
-    q('#tP1').classList.toggle('turn',!S.over&&S.turn=='X');
-    q('#tP2').classList.toggle('turn',!S.over&&S.turn=='O');
-    q('#tSerie').textContent=`Mejor de ${S.bo} · gana quien llegue a ${need()} victorias`;
-    q('#tUndo').disabled=S.over||!S.moves.length||S.mode=='online';
-    q('#tHint').style.display=(S.mode=='cpu'&&S.diff==0)?'':'none';
-    if(!S.over){
-      const mine=S.mode=='online'&&S.turn==S.me;
-      q('#tStatus').innerHTML=(mine?'¡Tu turno! ':'Turno de '+nameOf(S.turn)+' ')+`<span style="color:${S.cfg[S.turn]}">${sym(S.turn)}</span>`;
-    }
-  }
-  function newGame(){
-    clearTimeout(S.timer);
-    S.b=Array(9).fill('');S.moves=[];S.over=false;S.turn=S.first;
-    q('#tLine').innerHTML='';paintCells();render();maybeCpu();
-  }
-  function doAgain(){
-    if(S.next=='serie'){S.sw={X:0,O:0};S.dr=0}
-    if(S.azar)S.first=Math.random()<.5?'X':'O';
-    newGame();
-  }
-  function begin(mode,me,bo,first,azar){
-    S.mode=mode;S.me=me;S.bo=bo;S.first=first;S.azar=!!azar;S.started=true;
-    S.sw={X:0,O:0};S.dr=0;S.next='game';
-    q('#tS').classList.add('hide');q('#tG').classList.remove('hide');
-    newGame();
-  }
-  function canPlay(){return S.mode=='online'?S.turn==S.me:S.turn!=cpuSym()}
-  function play(i){
-    if(!S.started||S.over||S.b[i]||!canPlay())return;
-    move(i);
-    if(S.mode=='online')c.send({type:'move',i});
-  }
-  function move(i){
-    S.moves.push({i,s:S.turn});S.b[i]=S.turn;
-    const el=cells[i];el.textContent=sym(S.turn);el.style.color=S.cfg[S.turn];el.classList.add('pop');
-    sound.place();
-    const w=win(S.b);
-    if(w){endGame(S.turn,w);return}
-    if(S.b.every(x=>x)){endGame(null);return}
-    S.turn=other(S.turn);render();maybeCpu();
-  }
-  function drawLine(w){
-    const pt=k=>[(k%3)*100+50,Math.floor(k/3)*100+50];
-    const [x1,y1]=pt(w[0]),[x2,y2]=pt(w[2]);
-    q('#tLine').innerHTML=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${S.cfg[S.b[w[0]]]}" stroke-width="12" stroke-linecap="round" opacity=".85" pathLength="1" stroke-dasharray="1" class="dl"/>`;
-  }
-  function endGame(s,w){
-    S.over=true;
-    if(w){
-      w.forEach(k=>cells[k].classList.add('win'));drawLine(w);
-      S.sw[s]++;sound.win();confetti();
-      const done=S.sw[s]>=need();
-      S.next=done?'serie':'game';
-      q('#tAgain').textContent=done?'🔁 Nueva serie':'🔄 Siguiente partida';
-      render();
-      q('#tStatus').textContent=done?'🏆 ¡'+nameOf(s)+' gana la serie!':'🎉 ¡Ganó '+nameOf(s)+'!';
-    }else{
-      S.dr++;sound.draw();S.next='game';
-      q('#tAgain').textContent='🔄 Siguiente partida';
-      render();q('#tStatus').textContent='🤝 ¡Empate!';
-    }
-    S.first=other(S.first);
-    q('#tAgain').disabled=S.mode=='online'&&S.me!='X';
-  }
-  function maybeCpu(){
-    if(!S.over&&S.started&&S.mode=='cpu'&&S.turn==cpuSym())S.timer=setTimeout(()=>{if(!S.over)move(pick())},450);
-  }
-  function undo(){
-    if(S.mode=='online'||S.over||!S.moves.length)return;
-    clearTimeout(S.timer);
-    if(S.moves.length&&S.moves[S.moves.length-1].s==cpuSym())S.moves.pop();
-    if(S.moves.length)S.moves.pop();
-    S.turn=S.moves.length%2==0?S.first:other(S.first);
-    S.b=Array(9).fill('');S.moves.forEach(m=>S.b[m.i]=m.s);
-    q('#tLine').innerHTML='';paintCells();render();maybeCpu();
-  }
-  function finder(s){for(const i of empt(S.b)){const t=S.b.slice();t[i]=s;if(win(t))return i}return -1}
-  function mm(a,t,cm,h,d){
-    const w=win(a);if(w)return a[w[0]]==cm?10-d:d-10;
-    const e=empt(a);if(!e.length)return 0;
-    let r=t==cm?-99:99;
-    for(const i of e){const n=a.slice();n[i]=t;const v=mm(n,t==cm?h:cm,cm,h,d+1);r=t==cm?Math.max(r,v):Math.min(r,v)}
-    return r;
-  }
-  function best(p,rv){
-    const e=empt(S.b);let bv=-99,mv=e[0];
-    for(const i of e){const t=S.b.slice();t[i]=p;const v=mm(t,rv,p,rv,0);if(v>bv){bv=v;mv=i}}
-    return mv;
-  }
-  function pick(){
-    const e=empt(S.b),cs=cpuSym();
-    if(S.diff==0)return e[Math.random()*e.length|0];
-    if(S.diff==1){let i=finder(cs);if(i<0)i=finder(S.me);return i>=0?i:e[Math.random()*e.length|0]}
-    return best(cs,S.me);
-  }
-  function refreshSetup(){
-    box.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m==S.mode));
-    q('#tCpu').classList.toggle('hide',S.mode!='cpu');
-    const guestWait=S.mode=='online'&&c.role()!='host';
-    q('#tGo').style.display=guestWait?'none':'';
-    q('#tMsg').textContent=guestWait?'Esperando a que el anfitrión empiece la partida…':'';
-    box.querySelectorAll('[data-c]').forEach(x=>{const [s,n]=x.dataset.c.split(':');x.classList.toggle('on',S.cfg[s]==COL[n])});
-  }
-  function pickGroup(attr,fn){
-    box.querySelectorAll('['+attr+']').forEach(x=>x.onclick=()=>{
-      box.querySelectorAll('['+attr+']').forEach(y=>y.classList.remove('on'));x.classList.add('on');fn(x);
-    });
-  }
-
-  return{
-    id:'triqui',name:'Triqui',icon:'⭕❌',ok:true,
-    mount(b,context){
-      box=b;c=context;
-      S={mode:'cpu',me:'X',diff:1,bo:3,fOpt:'X',cfg:{X:COL.Rojo,O:COL.Azul},b:[],moves:[],turn:'X',first:'X',azar:false,
-         over:false,sw:{X:0,O:0},dr:0,started:false,timer:null,next:'game'};
-      box.innerHTML=HTML;
-      cells=[];
-      const bd=q('#tBoard');
-      for(let i=0;i<9;i++){const el=document.createElement('button');el.className='cell';el.onclick=()=>play(i);bd.appendChild(el);cells.push(el)}
-      box.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{
-        if(x.dataset.m=='online'&&!c.linked()){q('#tMsg').textContent='Primero crea o únete a una sala arriba.';return}
-        S.mode=x.dataset.m;refreshSetup();
-      });
-      pickGroup('data-d',x=>S.diff=+x.dataset.d);
-      pickGroup('data-s',x=>S.me=x.dataset.s);
-      pickGroup('data-b',x=>S.bo=+x.dataset.b);
-      pickGroup('data-f',x=>S.fOpt=x.dataset.f);
-      box.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{
-        const [s,n]=x.dataset.c.split(':'),o=other(s);
-        if(S.cfg[o]==COL[n])S.cfg[o]=S.cfg[s];
-        S.cfg[s]=COL[n];refreshSetup();
-        if(S.started)paintCells();
-      });
-      q('#tGo').onclick=()=>{
-        if(S.mode=='online'){
-          if(!c.linked()){q('#tMsg').textContent='Tu rival debe estar conectado.';return}
-          const f=S.fOpt=='azar'?(Math.random()<.5?'X':'O'):S.fOpt;
-          c.send({type:'start',bo:S.bo,first:f});
-          begin('online','X',S.bo,f,false);
-        }else{
-          const f=S.fOpt=='azar'?(Math.random()<.5?'X':'O'):S.fOpt;
-          begin('cpu',S.me,S.bo,f,S.fOpt=='azar');
-        }
-      };
-      q('#tAgain').onclick=()=>{
-        if(S.mode=='online'){if(S.me!='X')return;c.send({type:'again'})}
-        doAgain();
-      };
-      q('#tHint').onclick=()=>{
-        if(S.over||S.turn!=S.me||S.mode!='cpu')return;
-        const i=best(S.me,cpuSym());
-        cells.forEach(el=>el.classList.remove('hint'));cells[i].classList.add('hint');
-      };
-      q('#tUndo').onclick=undo;
-      q('#tBack').onclick=()=>{clearTimeout(S.timer);S.started=false;q('#tG').classList.add('hide');q('#tS').classList.remove('hide');refreshSetup()};
-      refreshSetup();
-    },
-    unmount(){if(S)clearTimeout(S.timer);if(box)box.innerHTML=''},
-    net(d){
-      if(d.type=='start'){begin('online','O',d.bo,d.first,false);return}
-      if(d.type=='move'){if(S.started&&S.mode=='online'&&!S.over&&S.turn!=S.me&&!S.b[d.i])move(d.i);return}
-      if(d.type=='again'){doAgain()}
-    }
-  };
-})();
-
-/* ===== Juego: Batalla naval (módulo) ===== */
-MODS.naval=(()=>{
-  const N=10,FLEET=[5,4,3,3,2];
-  const IDX=(x,y)=>y*N+x;
-  const NHTML=`
-  <div class="card"><div class="tStatus" id="nSt"></div><div class="muted" id="nNote" style="text-align:center"></div></div>
-  <div class="card"><h2>🚢 Tu flota</h2><div class="ngrid" id="nMine"></div>
-   <div class="row"><button class="sec" id="nRot">↔️ Horizontal</button><button class="sec" id="nUndo">↩️ Quitar último</button><button class="sec" id="nRand">🎲 Aleatoria</button></div>
-   <button class="big" id="nReady">✔ Listo</button></div>
-  <div class="card hide" id="nEnemyCard"><h2>🎯 Tablero rival</h2><div class="ngrid" id="nEnemy"></div></div>
-  <button class="big hide" id="nReset">🔄 Nueva partida</button>`;
-  let box,c,S,mineEls=[],enemyEls=[];
-  const q=s=>box.querySelector(s);
-  const newBoard=()=>({grid:Array(N*N).fill(-1),ships:[],shots:Array(N*N).fill(null)});
-  function addShip(b,cells){const id=b.ships.length;b.ships.push({len:cells.length,cells,hits:0});cells.forEach(i=>b.grid[i]=id)}
-  function receive(b,i){
-    if(b.shots[i])return null;
-    const id=b.grid[i];
-    if(id<0){b.shots[i]='miss';return{r:'agua',fin:false}}
-    b.shots[i]='hit';
-    const sh=b.ships[id];sh.hits++;
-    const sunk=sh.hits==sh.len;
-    return{r:sunk?'hundido':'tocado',len:sunk?sh.len:0,fin:b.ships.every(s=>s.hits==s.len)};
-  }
-  function randomBoard(){
-    const b=newBoard();
-    FLEET.forEach(len=>{
-      for(let t=0;t<500;t++){
-        const h=Math.random()<.5;
-        const x=Math.random()*(h?N-len+1:N)|0,y=Math.random()*(h?N:N-len+1)|0;
-        const cells=[];for(let k=0;k<len;k++)cells.push(h?IDX(x+k,y):IDX(x,y+k));
-        if(cells.every(i=>b.grid[i]<0)){addShip(b,cells);break}
-      }
-    });
-    return b;
-  }
-  function rebuild(){S.my=newBoard();S.fleet.forEach(cells=>addShip(S.my,cells))}
-  function msg(t){S.msg=t;render()}
-  function tryPlace(i){
-    const len=FLEET[S.fleet.length];
-    if(!len||S.ready)return;
-    const x=i%N,y=Math.floor(i/N),cells=[];
-    for(let k=0;k<len;k++){
-      const xx=S.H?x+k:x,yy=S.H?y:y+k;
-      if(xx>=N||yy>=N){msg('No cabe ahí: prueba otra casilla o gira el barco');return}
-      cells.push(IDX(xx,yy));
-    }
-    if(cells.some(j=>S.my.grid[j]>=0)){msg('Se cruza con otro barco');return}
-    S.fleet.push(cells);rebuild();msg('');
-  }
-  const canFire=()=>S.phase=='play'&&!S.over&&S.myTurn&&S.pending==null;
-  function fire(i){
-    if(!canFire()||S.ev[i])return;
-    if(S.mode=='online'){S.myTurn=false;S.pending=i;c.send({type:'shot',i});render();return}
-    const res=receive(S.cpu,i);
-    S.ev[i]=res.r=='agua'?'miss':'hit';
-    S.msg=res.r=='hundido'?'¡Hundiste un barco de '+res.len+'!':res.r=='tocado'?'¡Tocado!':'Agua';
-    if(res.fin){finish(true);return}
-    S.myTurn=false;render();
-    S.timer=setTimeout(cpuTurn,800);
-  }
-  function aiPick(){
-    while(S.aiQ.length){const i=S.aiQ.shift();if(!S.my.shots[i])return i}
-    const free=[];S.my.shots.forEach((v,i)=>{if(!v)free.push(i)});
-    return free[Math.random()*free.length|0];
-  }
-  function cpuTurn(){
-    if(S.over||S.phase!='play')return;
-    const i=aiPick();
-    const res=receive(S.my,i);
-    if(res.r!='agua'){
-      const x=i%N,y=Math.floor(i/N);
-      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<N&&yy<N&&!S.my.shots[IDX(xx,yy)])S.aiQ.push(IDX(xx,yy))});
-    }
-    if(res.fin){finish(false);return}
-    S.myTurn=true;
-    S.msg=res.r=='hundido'?'La máquina hundió uno de tus barcos':res.r=='tocado'?'La máquina te tocó':'La máquina falló';
-    render();
-  }
-  function finish(won){
-    S.over=true;S.won=won;
-    if(won){sound.win();confetti()}else sound.draw();
-    render();
-  }
-  function start(){
-    S.phase='play';S.ev=Array(N*N).fill(null);S.over=false;S.pending=null;
-    S.myTurn=S.mode=='cpu'?true:c.role()=='host';
-    S.msg='';render();
-  }
-  function checkStart(){if(S.ready&&S.rivalReady&&S.phase=='place')start()}
-  function resetAll(){
-    clearTimeout(S.timer);
-    Object.assign(S,{phase:'place',fleet:[],ready:false,rivalReady:false,myTurn:false,over:false,won:null,pending:null,cpu:null,aiQ:[],msg:'',ev:Array(N*N).fill(null)});
-    rebuild();render();
-  }
-  function render(){
-    const placing=S.phase=='place',isHost=c.role()=='host';
-    q('#nEnemyCard').classList.toggle('hide',placing);
-    q('#nReset').classList.toggle('hide',placing||(S.mode=='online'&&!isHost));
-    mineEls.forEach((el,i)=>{
-      const sv=S.my.shots[i],sh=S.my.grid[i]>=0;
-      el.className='nc'+(sh?' sh':'')+(sv=='hit'?' hit':sv=='miss'?' miss':'');
-      el.textContent=sv=='hit'?'✖':sv=='miss'?'•':'';
-    });
-    enemyEls.forEach((el,i)=>{
-      const v=S.ev[i];
-      el.className='nc'+(v=='hit'?' hit':v=='miss'?' miss':'')+(canFire()&&!v?'':' off');
-      el.textContent=v=='hit'?'💥':v=='miss'?'•':'';
-    });
-    q('#nRot').textContent=S.H?'↔️ Horizontal':'↕️ Vertical';
-    ['#nRot','#nUndo','#nRand','#nReady'].forEach(s=>q(s).style.display=placing?'':'none');
-    q('#nReady').disabled=S.ready||S.fleet.length<FLEET.length;
-    q('#nReady').textContent=S.ready?'⏳ Esperando al rival…':'✔ Listo';
-    let t;
-    if(placing)t=S.ready?'Listo. Esperando a tu rival…':'Coloca tu barco de '+FLEET[S.fleet.length]+' casillas';
-    else if(S.over)t=S.won?'🏆 ¡Ganaste! Hundiste toda la flota.':'💥 Perdiste: te hundieron toda la flota.';
-    else if(S.pending!=null)t='Esperando el resultado…';
-    else t=S.myTurn?'🎯 Tu turno: elige una casilla del tablero rival':(S.mode=='cpu'?'Turno de la máquina…':'Turno de tu rival…');
-    q('#nSt').textContent=t;
-    q('#nNote').textContent=(S.msg||'')+(S.msg?' · ':'')+(S.mode=='cpu'?'Contra la máquina':'En línea');
-  }
-  function gridOf(sel,fn){
-    const g=q(sel),arr=[];
-    for(let i=0;i<N*N;i++){const el=document.createElement('button');el.className='nc';el.onclick=()=>fn(i);g.appendChild(el);arr.push(el)}
-    return arr;
-  }
-  return{
-    id:'naval',name:'Batalla naval',icon:'🚢',ok:true,
-    mount(b,context){
-      box=b;c=context;
-      S={mode:c.linked()?'online':'cpu',phase:'place',H:true,fleet:[],my:newBoard(),ev:Array(N*N).fill(null),
-         ready:false,rivalReady:false,myTurn:false,over:false,won:null,pending:null,cpu:null,aiQ:[],msg:'',timer:null};
-      box.innerHTML=NHTML;
-      mineEls=gridOf('#nMine',tryPlace);
-      enemyEls=gridOf('#nEnemy',fire);
-      q('#nRot').onclick=()=>{S.H=!S.H;render()};
-      q('#nUndo').onclick=()=>{if(S.ready)return;S.fleet.pop();rebuild();render()};
-      q('#nRand').onclick=()=>{if(S.ready)return;const rb=randomBoard();S.fleet=rb.ships.map(s=>s.cells);rebuild();render()};
-      q('#nReady').onclick=()=>{
-        if(S.fleet.length<FLEET.length||S.ready)return;
-        S.ready=true;
-        if(S.mode=='cpu'){S.cpu=randomBoard();start()}
-        else{c.send({type:'ready'});checkStart();render()}
-        render();
-      };
-      q('#nReset').onclick=()=>{
-        if(S.mode=='online'){if(c.role()!='host')return;c.send({type:'reset'})}
-        resetAll();
-      };
-      render();
-    },
-    unmount(){if(S)clearTimeout(S.timer);if(box)box.innerHTML=''},
-    net(d){
-      if(!S)return;
-      if(d.type=='ready'){S.rivalReady=true;checkStart();render();return}
-      if(d.type=='shot'){
-        if(S.phase!='play'||S.over)return;
-        const res=receive(S.my,d.i);
-        if(!res)return;
-        c.send({type:'res',i:d.i,r:res.r,fin:res.fin,len:res.len});
-        S.msg=res.r=='hundido'?'Te hundieron un barco de '+res.len:res.r=='tocado'?'Te tocaron un barco':'Tu rival falló';
-        if(res.fin){finish(false);return}
-        S.myTurn=true;render();return;
-      }
-      if(d.type=='res'){
-        S.ev[d.i]=d.r=='agua'?'miss':'hit';S.pending=null;S.myTurn=false;
-        S.msg=d.r=='hundido'?'¡Hundiste un barco de '+d.len+'!':d.r=='tocado'?'¡Tocado!':'Agua';
-        if(d.fin){finish(true);return}
-        render();return;
-      }
-      if(d.type=='reset')resetAll();
-    }
-  };
-})();
-
-/* ===== Juego: Damas (módulo) ===== */
-MODS.damas=(()=>{
-  const N=8,DIRS=[[-1,-1],[-1,1],[1,-1],[1,1]];
-  const rc=i=>[(i/N)|0,i%N], id=(r,k)=>r*N+k, inb=(r,k)=>r>=0&&k>=0&&r<N&&k<N;
-  const opp=s=>s=='w'?'b':'w';
-  const DHTML=`
-  <div class="card" id="dS">
-   <div class="lbl">Modo</div>
-   <div class="row"><button class="chip on" data-dm="cpu">🤖 Contra la máquina</button><button class="chip" data-dm="online">🌐 En línea</button></div>
-   <div id="dCpu">
-    <div class="lbl">Dificultad</div>
-    <div class="row"><button class="chip" data-dd="0">😊 Fácil</button><button class="chip on" data-dd="1">🙂 Medio</button><button class="chip" data-dd="2">😎 Difícil</button></div>
-    <div class="lbl">Tú juegas con</div>
-    <div class="row"><button class="chip on" data-dc="w">⚪ Blancas (empiezan)</button><button class="chip" data-dc="b">🔴 Rojas</button></div>
-   </div>
-   <button class="big" id="dGo">▶ Empezar</button>
-   <div class="muted" id="dMsg" style="text-align:center;margin-top:6px"></div>
-  </div>
-  <div class="card hide" id="dG">
-   <div class="tStatus" id="dSt"></div>
-   <div class="muted" id="dNote" style="text-align:center"></div>
-   <div class="dboard" id="dBoard" style="margin-top:8px"></div>
-   <div class="row"><button class="sec" id="dRes">🏳️ Rendirse</button><button class="sec" id="dBack">⚙️ Ajustes</button></div>
-   <button class="big hide" id="dAgain">🔄 Nueva partida</button>
-  </div>`;
-  let box,c,S,sqEls=[];
-  const q=s=>box.querySelector(s);
-  function initBoard(){
-    const b=Array(64).fill(null);
-    for(let r=0;r<N;r++)for(let k=0;k<N;k++){
-      if((r+k)%2==1){if(r<3)b[id(r,k)]={c:'b',k:false};else if(r>4)b[id(r,k)]={c:'w',k:false}}
-    }
-    return b;
-  }
-  function capsFrom(b,s,col){
-    const p=b[s],out=[],[r,k0]=rc(s);
-    DIRS.forEach(([dr,dc])=>{
-      if(!p.k&&dr!=(p.c=='w'?-1:1))return;
-      let rr=r+dr,cc=k0+dc;
-      if(p.k)while(inb(rr,cc)&&!b[id(rr,cc)]){rr+=dr;cc+=dc}
-      if(!inb(rr,cc))return;
-      const e=id(rr,cc);
-      if(!b[e]||b[e].c==col)return;
-      let lr=rr+dr,lc=cc+dc;
-      while(inb(lr,lc)&&!b[id(lr,lc)]){
-        const land=id(lr,lc),nb=b.slice();
-        nb[s]=null;nb[e]=null;nb[land]={c:col,k:p.k};
-        const sub=capsFrom(nb,land,col);
-        if(sub.length)sub.forEach(x=>out.push({path:[land,...x.path],caps:[e,...x.caps]}));
-        else out.push({path:[land],caps:[e]});
-        if(!p.k)break;
-        lr+=dr;lc+=dc;
-      }
-    });
-    return out;
-  }
-  function legal(b,col){
-    const caps=[],simple=[];
-    for(let s=0;s<64;s++){
-      const p=b[s];if(!p||p.c!=col)continue;
-      capsFrom(b,s,col).forEach(x=>caps.push({from:s,path:[s,...x.path],caps:x.caps}));
-      const [r,k]=rc(s);
-      DIRS.forEach(([dr,dc])=>{
-        if(!p.k&&dr!=(col=='w'?-1:1))return;
-        let rr=r+dr,cc=k+dc;
-        while(inb(rr,cc)&&!b[id(rr,cc)]){simple.push({from:s,path:[s,id(rr,cc)],caps:[]});if(!p.k)break;rr+=dr;cc+=dc}
-      });
-    }
-    return caps.length?caps:simple;
-  }
-  function apply(b,mv){
-    const nb=b.slice(),p=nb[mv.from];
-    nb[mv.from]=null;mv.caps.forEach(x=>nb[x]=null);
-    const last=mv.path[mv.path.length-1],[r]=rc(last);
-    const pro=(p.c=='w'&&r==0)||(p.c=='b'&&r==N-1);
-    nb[last]={c:p.c,k:p.k||pro};
-    return nb;
-  }
-  function evalB(b,me){
-    let v=0;
-    for(let s=0;s<64;s++){
-      const p=b[s];if(!p)continue;
-      const [r]=rc(s);
-      const val=(p.k?1.6:1)+(p.c=='w'?(N-1-r):r)*0.03;
-      v+=p.c==me?val:-val;
-    }
-    return v;
-  }
-  function search(b,turn,d,me){
-    const ms=legal(b,turn);
-    if(!ms.length)return turn==me?-100:100;
-    if(d==0)return evalB(b,me);
-    let best=turn==me?-1e9:1e9;
-    for(const m of ms){const v=search(apply(b,m),opp(turn),d-1,me);best=turn==me?Math.max(best,v):Math.min(best,v)}
-    return best;
-  }
-  function cpuPick(){
-    const ms=legal(S.b,S.cpu).sort(()=>Math.random()-.5);
-    if(S.diff==0)return ms[0];
-    const d=S.diff==1?0:2;
-    let best=-1e9,mv=ms[0];
-    for(const m of ms){const v=search(apply(S.b,m),opp(S.cpu),d,S.cpu);if(v>best){best=v;mv=m}}
-    return mv;
-  }
-  const canHuman=()=>!S.over&&S.started&&S.turn==S.me&&(S.mode=='cpu'||S.mode=='online');
-  function checkNext(){if(!legal(S.b,S.turn).length){S.over=true;S.won=opp(S.turn)}}
-  function makeMove(mv,remote){
-    S.sel=null;S.b=apply(S.b,mv);sound.place();
-    if(!remote&&S.mode=='online')c.send({type:'mv',path:mv.path});
-    S.turn=opp(S.turn);
-    checkNext();
-    if(S.over){if(S.won==S.me){sound.win();confetti()}else sound.draw()}
-    render();
-    maybeCpu();
-  }
-  function maybeCpu(){
-    if(!S.over&&S.started&&S.mode=='cpu'&&S.turn==S.cpu)S.timer=setTimeout(()=>{if(!S.over)makeMove(cpuPick(),true)},500);
-  }
-  function selectPiece(i){
-    const cands=legal(S.b,S.turn).filter(m=>m.from==i);
-    if(!cands.length){q('#dMsg').textContent='Esa ficha no puede moverse (quizá debes capturar con otra)';S.sel=null;render();return}
-    q('#dMsg').textContent='';
-    S.sel={from:i,path:[i],cands};render();
-  }
-  function clickSq(i){
-    if(!canHuman())return;
-    const own=S.b[i]&&S.b[i].c==S.turn;
-    if(S.sel){
-      if(i==S.sel.from){S.sel=null;render();return}
-      if(own){selectPiece(i);return}
-      const pos=S.sel.path.length;
-      const next=S.sel.cands.filter(m=>m.path[pos]==i);
-      if(!next.length)return;
-      S.sel.path.push(i);S.sel.cands=next;
-      if(next.length==1||next.every(m=>m.path.length==S.sel.path.length))makeMove(next[0]);
-      else render();
-      return;
-    }
-    if(own)selectPiece(i);
-  }
-  function render(){
-    const targets=S.sel?[...new Set(S.sel.cands.map(m=>m.path[S.sel.path.length]).filter(x=>x!=undefined))]:[];
-    sqEls.forEach((el,i)=>{
-      const p=S.b[i];
-      el.className='dsq '+((Math.floor(i/N)+i%N)%2?'dark':'light')+(S.sel&&S.sel.from==i?' sel':'')+(targets.includes(i)?' tgt':'');
-      el.innerHTML=p?`<span class="pc ${p.c}">${p.k?'♛':''}</span>`:'';
-    });
-    let t;
-    if(S.over)t=S.won==S.me?'🏆 ¡Ganaste!':'💥 Perdiste';
-    else t=S.turn==S.me?'🎯 Tu turno ('+(S.me=='w'?'blancas':'rojas')+')':(S.mode=='cpu'?'Turno de la máquina…':'Turno de tu rival…');
-    q('#dSt').textContent=t;
-    const cnt=col=>S.b.filter(p=>p&&p.c==col).length;
-    q('#dNote').textContent=(S.mode=='cpu'?'Contra la máquina':'En línea')+' · Blancas: '+cnt('w')+' · Rojas: '+cnt('b');
-    q('#dAgain').classList.toggle('hide',!(S.over&&(S.mode=='cpu'||c.role()=='host')));
-    q('#dRes').style.display=S.over?'none':'';
-  }
-  function begin(me){
-    clearTimeout(S.timer);
-    S.me=me;S.cpu=opp(me);S.b=initBoard();S.turn='w';S.over=false;S.won=null;S.sel=null;S.started=true;
-    q('#dS').classList.add('hide');q('#dG').classList.remove('hide');
-    render();maybeCpu();
-  }
-  function refreshSetup(){
-    box.querySelectorAll('[data-dm]').forEach(x=>x.classList.toggle('on',x.dataset.dm==S.mode));
-    q('#dCpu').classList.toggle('hide',S.mode!='cpu');
-    const guestWait=S.mode=='online'&&c.role()!='host';
-    q('#dGo').style.display=guestWait?'none':'';
-    q('#dMsg').textContent=guestWait?'Esperando a que el anfitrión empiece la partida…':'';
-    box.querySelectorAll('[data-dc]').forEach(x=>x.classList.toggle('on',x.dataset.dc==S.pickColor));
-  }
-  return{
-    id:'damas',name:'Damas',icon:'♟️',ok:true,
-    mount(b,context){
-      box=b;c=context;
-      S={mode:c.role()=='guest'?'online':'cpu',diff:1,pickColor:'w',me:'w',cpu:'b',b:initBoard(),turn:'w',
-         over:false,won:null,sel:null,started:false,timer:null};
-      box.innerHTML=DHTML;
-      const bd=q('#dBoard');sqEls=[];
-      for(let i=0;i<64;i++){const el=document.createElement('button');el.className='dsq';el.onclick=()=>clickSq(i);bd.appendChild(el);sqEls.push(el)}
-      box.querySelectorAll('[data-dm]').forEach(x=>x.onclick=()=>{
-        if(x.dataset.dm=='online'&&!c.linked()){q('#dMsg').textContent='Primero crea o únete a una sala arriba.';return}
-        S.mode=x.dataset.dm;refreshSetup();
-      });
-      box.querySelectorAll('[data-dd]').forEach(x=>x.onclick=()=>{box.querySelectorAll('[data-dd]').forEach(y=>y.classList.remove('on'));x.classList.add('on');S.diff=+x.dataset.dd});
-      box.querySelectorAll('[data-dc]').forEach(x=>x.onclick=()=>{S.pickColor=x.dataset.dc;refreshSetup()});
-      q('#dGo').onclick=()=>{
-        if(S.mode=='online'){
-          if(!c.linked()){q('#dMsg').textContent='Tu rival debe estar conectado.';return}
-          c.send({type:'start'});begin('w');
-        }else begin(S.pickColor);
-      };
-      q('#dRes').onclick=()=>{
-        if(S.over)return;
-        if(S.mode=='online')c.send({type:'resign'});
-        S.over=true;S.won=opp(S.me);sound.draw();render();
-      };
-      q('#dAgain').onclick=()=>{
-        if(S.mode=='online'){if(c.role()!='host')return;c.send({type:'reset'})}
-        begin(S.me);
-      };
-      q('#dBack').onclick=()=>{clearTimeout(S.timer);S.started=false;q('#dG').classList.add('hide');q('#dS').classList.remove('hide');refreshSetup()};
-      refreshSetup();
-    },
-    unmount(){if(S)clearTimeout(S.timer);if(box)box.innerHTML=''},
-    net(d){
-      if(!S)return;
-      if(d.type=='start'){S.mode='online';begin('b');return}
-      if(d.type=='mv'){
-        if(S.over||S.turn==S.me)return;
-        const key=d.path.join(',');
-        const mv=legal(S.b,S.turn).find(m=>m.path.join(',')==key);
-        if(mv)makeMove(mv,true);
-        return;
-      }
-      if(d.type=='resign'){S.over=true;S.won=S.me;sound.win();render();return}
-      if(d.type=='reset'){begin(S.me)}
-    }
-  };
-})();
 
 /* ===== Inicio ===== */
 renderFriends();
