@@ -62,10 +62,13 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
 .tStatus{text-shadow:0 0 10px rgba(255,107,214,.5)}
 </style></head><body><main>
 <h1>🎮 Sala de juegos <button class="ico" id="mute" aria-label="Sonido">🔊</button></h1>
+<div id="invbox" class="card hide"></div>
 
 <div class="card">
  <h2>👤 Tu nombre</h2>
  <input id="nm" class="inp" placeholder="Tu nombre" maxlength="14">
+ <div class="lbl">Tu avatar</div>
+ <div class="row" id="avs"></div>
 </div>
 
 <div class="card">
@@ -101,6 +104,10 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
 </div>
 
 <div class="card">
+ <h2>🟢 Usuarios en línea</h2>
+ <div id="onl"></div>
+</div>
+<div class="card">
  <h2>🕹️ Juegos</h2>
  <div class="muted" id="ghint"></div>
  <div class="games" id="games"></div>
@@ -109,6 +116,7 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
 <div id="gamebox"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script type="module" src="presencia.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const COL={Rojo:'#e53935',Azul:'#1e88e5'};
@@ -140,7 +148,7 @@ function send(d){if(linked())conn.send(d)}
 const ctx={role:()=>role,linked,send:d=>send({t:'g',d}),name:myName,rival:()=>rival};
 
 $('nm').value=(()=>{try{return localStorage.getItem('hub_nombre')||''}catch(e){return''}})();
-$('nm').oninput=()=>{try{localStorage.setItem('hub_nombre',$('nm').value)}catch(e){}showRoom()};
+$('nm').oninput=()=>{try{localStorage.setItem('hub_nombre',$('nm').value)}catch(e){}if(window.Presencia)Presencia.setProfile({name:myName()});showRoom()};
 
 function getLocal(){
   if(localStream||!navigator.mediaDevices)return;
@@ -227,6 +235,7 @@ function attach(c){
 }
 function showRoom(){
   const inRoom=!!code,lk=linked();
+  if(window.Presencia)Presencia.setRoom(code);
   $('sala0').classList.toggle('hide',inRoom);
   $('sala1').classList.toggle('hide',!inRoom);
   $('vcard').classList.toggle('hide',!inRoom);
@@ -338,8 +347,67 @@ function renderGames(){
   });
 }
 
+/* ===== Perfil, usuarios en línea e invitaciones ===== */
+const AVATARES=['🦊','🐯','🐸','🐼','🦄','🚀','🐙','🐲'];
+let miAvatar=localStorage.getItem('hub_avatar')||'🦊';
+let usuarios=[];
+function renderAvatares(){
+  const box=$('avs');box.innerHTML='';
+  AVATARES.forEach(a=>{
+    const b=document.createElement('button');b.className='chip'+(a==miAvatar?' on':'');b.textContent=a;
+    b.onclick=()=>setAvatar(a);box.appendChild(b);
+  });
+}
+function setAvatar(a){
+  miAvatar=a;
+  try{localStorage.setItem('hub_avatar',a)}catch(e){}
+  renderAvatares();
+  if(window.Presencia)Presencia.setProfile({name:myName(),avatar:a});
+}
+function invitar(u){
+  if(!code)createRoom();
+  Presencia.invite(u.uid,code);
+  st('Invitación enviada a '+u.name+'. Esperando que se una…');
+}
+function renderOnline(){
+  const box=$('onl');box.innerHTML='';
+  if(!usuarios.length){box.innerHTML='<div class="muted">Nadie más conectado por ahora.</div>';return}
+  usuarios.forEach(u=>{
+    const r=document.createElement('div');r.className='row';
+    const t=document.createElement('span');
+    t.textContent=(u.avatar||'🙂')+' '+(u.name||'Jugador')+(u.room?' · en una sala':' · libre');
+    r.appendChild(t);
+    if(!u.room){
+      const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.textContent='📨 Invitar';
+      b.onclick=()=>invitar(u);r.appendChild(b);
+    }
+    box.appendChild(r);
+  });
+}
+function mostrarInvite(inv){
+  const box=$('invbox');
+  if(!inv||Date.now()-inv.t>120000){if(window.Presencia)Presencia.clearInvite();return}
+  if(code){Presencia.clearInvite();return}
+  box.classList.remove('hide');box.innerHTML='';
+  const p=document.createElement('div');p.style.marginBottom='8px';
+  p.textContent='📨 '+inv.from+' te invita a jugar (sala '+inv.code+')';
+  const row=document.createElement('div');row.className='row';
+  const si=document.createElement('button');si.className='big';si.style.margin='0';si.textContent='✔ Unirme';
+  si.onclick=()=>{box.classList.add('hide');Presencia.clearInvite();joinRoom(inv.code)};
+  const no=document.createElement('button');no.className='btn';no.textContent='Ahora no';
+  no.onclick=()=>{box.classList.add('hide');Presencia.clearInvite()};
+  row.append(si,no);box.append(p,row);
+}
+window.addEventListener('presencia-lista',()=>{
+  renderAvatares();
+  Presencia.setProfile({name:myName(),avatar:miAvatar});
+  Presencia.onUsers(lista=>{usuarios=lista;renderOnline()});
+  Presencia.onInvite(mostrarInvite);
+});
+
 /* ===== Inicio ===== */
 renderFriends();
+renderAvatares();
 showRoom();
 const salaQ=new URLSearchParams(location.search).get('sala');
 if(salaQ){$('cod').value=salaQ.toUpperCase().slice(0,4);st('Toca Unirme para entrar a la sala '+salaQ.toUpperCase().slice(0,4))}
