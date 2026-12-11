@@ -56,7 +56,7 @@ MODS.ahorcado=(()=>{
   const fresh=()=>({word:'',mask:'',guessed:[],hits:[],wrong:0,phase:'wait',won:null,nueva:null});
 
   function judge(l){
-    if(S.guessed.includes(l))return null;
+    if(!S.word||S.guessed.includes(l))return null;
     S.guessed.push(l);
     const hit=S.word.includes(l);
     if(hit)S.hits.push(l);else S.wrong++;
@@ -72,8 +72,9 @@ MODS.ahorcado=(()=>{
     if(m.over){S.phase='over';S.won=m.won;S.word=m.word||''}
   }
   function newCpuRound(){
-    S.word=PALABRAS[Math.random()*PALABRAS.length|0];
-    Object.assign(S,fresh());S.phase='play';
+    const palabra=PALABRAS[Math.random()*PALABRAS.length|0];
+    Object.assign(S,fresh());
+    S.word=palabra;S.phase='play';
     render();
   }
   function swapRoles(){
