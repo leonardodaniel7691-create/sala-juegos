@@ -69,6 +69,7 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
  <input id="nm" class="inp" placeholder="Tu nombre" maxlength="14">
  <div class="lbl">Tu avatar</div>
  <div class="row" id="avs"></div>
+ <button class="sec" id="avisos">🔔 Activar avisos</button>
 </div>
 
 <div class="card">
@@ -287,7 +288,7 @@ const GAMES=[
   {id:'naval',name:'Batalla naval',icon:'🚢',ok:true,v:2},
   {id:'damas',name:'Damas',icon:'♟️',ok:true,v:1},
   {id:'conecta4',name:'Conecta 4',icon:'🔴🟡',ok:true,v:1},
-  {id:'ahorcado',name:'Ahorcado',icon:'🔤',ok:true,v:1}
+  {id:'ahorcado',name:'Ahorcado',icon:'🔤',ok:true,v:2}
 ];
 let queued=[];
 function injectCSS(css){
@@ -365,11 +366,28 @@ function setAvatar(a){
   renderAvatares();
   if(window.Presencia)Presencia.setProfile({name:myName(),avatar:a});
 }
+const AVISOS_URL='https://PEGA-AQUI-TU-WORKER.workers.dev';
+function enviarAviso(u){
+  if(!u.token||AVISOS_URL.includes('PEGA-AQUI'))return;
+  fetch(AVISOS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    token:u.token,
+    title:'🎮 '+myName()+' te invita a jugar',
+    body:'Toca para unirte a la sala '+code,
+    link:location.origin+location.pathname+'?sala='+code
+  })}).catch(()=>{});
+}
 function invitar(u){
   if(!code)createRoom();
   Presencia.invite(u.uid,code);
+  enviarAviso(u);
   st('Invitación enviada a '+u.name+'. Esperando que se una…');
 }
+document.getElementById('avisos').onclick=()=>{
+  if(!window.Presencia){st('La conexión todavía está cargando, intenta en unos segundos');return}
+  Presencia.activarAvisos()
+    .then(()=>st('🔔 Avisos activados en este teléfono'))
+    .catch(e=>st(e.message));
+};
 function renderOnline(){
   const box=$('onl');box.innerHTML='';
   if(!usuarios.length){box.innerHTML='<div class="muted">Nadie más conectado por ahora.</div>';return}
