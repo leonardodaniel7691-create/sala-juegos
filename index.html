@@ -367,7 +367,7 @@ function setAvatar(a){
   renderAvatares();
   if(window.Presencia)Presencia.setProfile({name:myName(),avatar:a});
 }
-const AVISOS_URL='https://PEGA-AQUI-TU-WORKER.workers.dev';
+const AVISOS_URL='https://avisos-sala.leonardo-daniel7691.workers.dev';
 function enviarAviso(u){
   if(!u.token||AVISOS_URL.includes('PEGA-AQUI'))return;
   fetch(AVISOS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
