@@ -1,5 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getDatabase,ref,set,onValue,onDisconnect,remove} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
 
 /* Conexión a tu base de datos de Firebase (sala-juegos) */
 const app=initializeApp({
@@ -8,6 +9,23 @@ const app=initializeApp({
   databaseURL:"https://sala-juegos-60efd-default-rtdb.firebaseio.com"
 });
 const db=getDatabase(app);
+
+/* Clave pública de notificaciones web (Cloud Messaging → Certificados push web) */
+const VAPID_KEY="BNBRlxfsfuAK8leDLkvHEZHjIey1Ok56cpYFt8slzws6jlrif-_M3sEhO0WTfPF6CtqBcrynBDlLdxrQEOuBXkU";
+let messaging=null;
+try{messaging=getMessaging(app)}catch(e){messaging=null}
+
+async function activarAvisos(){
+  if(!('serviceWorker' in navigator)||!('Notification' in window)||!messaging)
+    throw new Error('Este navegador no admite avisos. En iPhone agrega la página a la pantalla de inicio.');
+  const permiso=await Notification.requestPermission();
+  if(permiso!=='granted')throw new Error('No se concedió el permiso de avisos');
+  const reg=await navigator.serviceWorker.register('firebase-messaging-sw.js');
+  const token=await getToken(messaging,{vapidKey:VAPID_KEY,serviceWorkerRegistration:reg});
+  if(!token)throw new Error('No se pudo obtener la dirección de avisos');
+  profile.token=token;publish();
+  return token;
+}
 
 /* Identificador de este teléfono (se guarda en el navegador) */
 let uid=localStorage.getItem('hub_uid');
@@ -40,7 +58,8 @@ window.Presencia={
   onInvite(cb){
     onValue(ref(db,'invites/'+uid),s=>{if(s.val())cb(s.val())});
   },
-  clearInvite(){remove(ref(db,'invites/'+uid))}
+  clearInvite(){remove(ref(db,'invites/'+uid))},
+  activarAvisos
 };
 
 window.dispatchEvent(new Event('presencia-lista'));
