@@ -60,7 +60,19 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
 .dot.on{box-shadow:0 0 10px #2ecc71}
 #st{text-shadow:0 0 8px rgba(95,240,255,.6)}
 .tStatus{text-shadow:0 0 10px rgba(255,107,214,.5)}
-</style></head><body><main>
+body.sin-sesion main>*:not(#login){display:none!important}
+#login{display:none}
+body.sin-sesion #login{display:block}
+</style></head><body class="sin-sesion"><main>
+<div class="card" id="login">
+ <h2>👋 Entra a Sala de juegos</h2>
+ <input id="l-nombre" class="inp" placeholder="Tu nombre (solo para crear cuenta)" maxlength="14" style="margin-bottom:6px">
+ <input id="l-mail" class="inp" placeholder="Correo" type="email" autocomplete="email" style="margin-bottom:6px">
+ <input id="l-pass" class="inp" placeholder="Contraseña" type="password" autocomplete="current-password">
+ <div class="row"><button class="btn" id="l-entrar">Entrar</button><button class="btn" id="l-crear">Crear cuenta</button></div>
+ <button class="big" id="l-google">🔵 Entrar con Google</button>
+ <div id="l-msg" class="muted" style="text-align:center;margin-top:8px"></div>
+</div>
 <h1>🎮 Sala de juegos <button class="ico" id="mute" aria-label="Sonido">🔊</button></h1>
 <div id="invbox" class="card hide"></div>
 
@@ -70,13 +82,14 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
  <div class="lbl">Tu avatar</div>
  <div class="row" id="avs"></div>
  <button class="sec" id="avisos">🔔 Activar avisos</button>
+ <div class="muted" id="micodigo" style="margin-top:6px"></div>
+ <button class="sec" id="salir-sesion">Cerrar sesión</button>
 </div>
 
 <div class="card">
- <h2>👥 Mis amigos</h2>
- <div class="row"><input id="fn" class="inp" placeholder="Nombre"><input id="fp" class="inp" placeholder="WhatsApp: 521234567890" inputmode="tel" maxlength="20"></div>
- <div class="row"><button class="btn" id="addf">+ Agregar amigo</button></div>
- <div id="flist"></div>
+ <h2>👥 Agregar amigo</h2>
+ <div class="row"><input id="fcod" class="inp" placeholder="Código de tu amigo" maxlength="6" style="text-transform:uppercase"><button class="btn" id="addf" style="flex:0 0 auto">+ Agregar</button></div>
+ <div id="reqs"></div>
 </div>
 
 <div class="card">
@@ -105,7 +118,7 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
 </div>
 
 <div class="card">
- <h2>🟢 Usuarios en línea</h2>
+ <h2>🟢 Mis amigos</h2>
  <div id="onl"></div>
 </div>
 <div class="card">
@@ -253,31 +266,53 @@ $('unir').onclick=()=>joinRoom($('cod').value);
 $('salir').onclick=()=>{closePeer();showRoom();st('Saliste de la sala')};
 $('copiar').onclick=()=>{if(navigator.clipboard&&code)navigator.clipboard.writeText(code);st('Código copiado: '+code)};
 
-/* ===== Amigos ===== */
-function friends(){try{return JSON.parse(localStorage.getItem('hub_amigos')||'[]')}catch(e){return[]}}
-function saveFriends(a){try{localStorage.setItem('hub_amigos',JSON.stringify(a))}catch(e){}}
+/* ===== Amigos (por código, con cuenta) ===== */
 function renderFriends(){
-  const box=$('flist');box.innerHTML='';
-  friends().forEach((f,k)=>{
+  const box=$('onl');box.innerHTML='';
+  if(!amigos.length){box.innerHTML='<div class="muted">Aún no tienes amigos. Agrega uno con su código.</div>';return}
+  amigos.forEach(f=>{
     const r=document.createElement('div');r.className='row';
-    const b=document.createElement('button');b.className='btn';b.textContent='💬 Invitar a '+f.n;b.onclick=()=>invite(f);
+    const punto=document.createElement('span');punto.className='dot'+(f.online?' on':'');
+    const t=document.createElement('span');
+    const estado=f.room?'en una sala':(f.online?'libre · en línea':'desconectado');
+    t.textContent=(f.avatar||'🙂')+' '+f.name+' · '+estado;
+    r.append(punto,t);
+    if(!f.room){
+      const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.textContent='📨 Invitar';
+      b.onclick=()=>invitar(f);r.appendChild(b);
+    }
     const x=document.createElement('button');x.className='btn';x.style.flex='0 0 auto';x.textContent='✖';
-    x.onclick=()=>{const a=friends();a.splice(k,1);saveFriends(a);renderFriends()};
-    r.append(b,x);box.appendChild(r);
+    x.onclick=()=>Presencia.quitarAmigo(f.uid);r.appendChild(x);
+    box.appendChild(r);
+  });
+}
+function renderRequests(){
+  const box=$('reqs');box.innerHTML='';
+  solicitudes.forEach(s=>{
+    const r=document.createElement('div');r.className='row';
+    const t=document.createElement('span');t.textContent='📨 '+(s.avatar||'🙂')+' '+s.name+' quiere ser tu amigo';
+    const ok=document.createElement('button');ok.className='btn';ok.style.flex='0 0 auto';ok.textContent='✔';ok.onclick=()=>Presencia.aceptar(s);
+    const no=document.createElement('button');no.className='btn';no.style.flex='0 0 auto';no.textContent='✖';no.onclick=()=>Presencia.rechazar(s.uid);
+    r.append(t,ok,no);box.appendChild(r);
   });
 }
 $('addf').onclick=()=>{
-  const n=$('fn').value.trim(),p=$('fp').value.replace(/\D/g,'');
-  if(!n||!p){st('Escribe el nombre y el número con código de país');return}
-  const a=friends();a.push({n,p});saveFriends(a);
-  $('fn').value='';$('fp').value='';renderFriends();
+  const c=$('fcod').value.trim().toUpperCase();
+  if(c.length!=6){st('El código tiene 6 caracteres');return}
+  Presencia.agregarAmigo(c).then(()=>{$('fcod').value='';st('Solicitud enviada ✔')}).catch(e=>st(e.message));
 };
-function invite(f){
-  if(role=='guest'){st('Solo el anfitrión puede invitar');return}
+const AVISOS_URL='https://avisos-sala.leonardo-daniel7691.workers.dev';
+function enviarAviso(token,titulo,cuerpo,link){
+  if(!token||AVISOS_URL.includes('PEGA'))return;
+  fetch(AVISOS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,title:titulo,body:cuerpo,link})}).catch(()=>{});
+}
+function invitar(f){
   if(!code)createRoom();
   const link=location.origin+location.pathname+'?sala='+code;
-  window.open('https://wa.me/'+f.p+'?text='+encodeURIComponent('¡Hola '+f.n+'! Te invito a la sala de juegos 🎮 Entra aquí: '+link),'_blank');
-  st('Invitación lista para '+f.n);
+  Presencia.invitar(f.uid,code)
+    .then(token=>enviarAviso(token,'🎮 '+myName()+' te invita a jugar','Toca para unirte a la sala '+code,link))
+    .catch(()=>{});
+  st('Invitación enviada a '+f.name+'. Esperando que se una…');
 }
 
 /* ===== Menú de juegos y registro de módulos ===== */
@@ -350,10 +385,10 @@ function renderGames(){
   });
 }
 
-/* ===== Perfil, usuarios en línea e invitaciones ===== */
+/* ===== Cuenta, perfil e invitaciones ===== */
 const AVATARES=['🦊','🐯','🐸','🐼','🦄','🚀','🐙','🐲'];
 let miAvatar=localStorage.getItem('hub_avatar')||'🦊';
-let usuarios=[];
+let amigos=[], solicitudes=[], suscrito=false;
 function renderAvatares(){
   const box=$('avs');box.innerHTML='';
   AVATARES.forEach(a=>{
@@ -365,44 +400,7 @@ function setAvatar(a){
   miAvatar=a;
   try{localStorage.setItem('hub_avatar',a)}catch(e){}
   renderAvatares();
-  if(window.Presencia)Presencia.setProfile({name:myName(),avatar:a});
-}
-const AVISOS_URL='https://avisos-sala.leonardo-daniel7691.workers.dev';
-function enviarAviso(u){
-  if(!u.token||AVISOS_URL.includes('PEGA-AQUI'))return;
-  fetch(AVISOS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    token:u.token,
-    title:'🎮 '+myName()+' te invita a jugar',
-    body:'Toca para unirte a la sala '+code,
-    link:location.origin+location.pathname+'?sala='+code
-  })}).catch(()=>{});
-}
-function invitar(u){
-  if(!code)createRoom();
-  Presencia.invite(u.uid,code);
-  enviarAviso(u);
-  st('Invitación enviada a '+u.name+'. Esperando que se una…');
-}
-document.getElementById('avisos').onclick=()=>{
-  if(!window.Presencia){st('La conexión todavía está cargando, intenta en unos segundos');return}
-  Presencia.activarAvisos()
-    .then(()=>st('🔔 Avisos activados en este teléfono'))
-    .catch(e=>st(e.message));
-};
-function renderOnline(){
-  const box=$('onl');box.innerHTML='';
-  if(!usuarios.length){box.innerHTML='<div class="muted">Nadie más conectado por ahora.</div>';return}
-  usuarios.forEach(u=>{
-    const r=document.createElement('div');r.className='row';
-    const t=document.createElement('span');
-    t.textContent=(u.avatar||'🙂')+' '+(u.name||'Jugador')+(u.room?' · en una sala':' · libre');
-    r.appendChild(t);
-    if(!u.room){
-      const b=document.createElement('button');b.className='btn';b.style.flex='0 0 auto';b.textContent='📨 Invitar';
-      b.onclick=()=>invitar(u);r.appendChild(b);
-    }
-    box.appendChild(r);
-  });
+  if(window.Presencia)Presencia.setProfile({avatar:a});
 }
 function mostrarInvite(inv){
   const box=$('invbox');
@@ -418,11 +416,29 @@ function mostrarInvite(inv){
   no.onclick=()=>{box.classList.add('hide');Presencia.clearInvite()};
   row.append(si,no);box.append(p,row);
 }
+function loginMsg(e){$('l-msg').textContent=(e&&e.message)||'No se pudo iniciar sesión'}
+$('avisos').onclick=()=>{
+  if(!window.Presencia)return;
+  Presencia.activarAvisos().then(()=>st('🔔 Avisos activados en este teléfono')).catch(e=>st(e.message));
+};
+$('salir-sesion').onclick=()=>{if(window.Presencia)Presencia.salir()};
+$('l-entrar').onclick=()=>Presencia.login($('l-mail').value.trim(),$('l-pass').value).catch(loginMsg);
+$('l-crear').onclick=()=>Presencia.registrar($('l-mail').value.trim(),$('l-pass').value,$('l-nombre').value.trim()).catch(loginMsg);
+$('l-google').onclick=()=>Presencia.google().catch(loginMsg);
 window.addEventListener('presencia-lista',()=>{
   renderAvatares();
-  Presencia.setProfile({name:myName(),avatar:miAvatar});
-  Presencia.onUsers(lista=>{usuarios=lista;renderOnline()});
-  Presencia.onInvite(mostrarInvite);
+  Presencia.onAuth((u,p)=>{
+    if(!u){document.body.classList.add('sin-sesion');return}
+    document.body.classList.remove('sin-sesion');
+    $('nm').value=p.name;miAvatar=p.avatar;renderAvatares();
+    $('micodigo').textContent='Tu código de amigo: '+p.code;
+    if(!suscrito){
+      suscrito=true;
+      Presencia.onFriends(l=>{amigos=l;renderFriends();showRoom()});
+      Presencia.onRequests(l=>{solicitudes=l;renderRequests()});
+      Presencia.onInvite(mostrarInvite);
+    }
+  });
 });
 
 /* ===== Inicio ===== */
