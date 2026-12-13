@@ -92,7 +92,7 @@ MODS.ahorcado=(()=>{
       S.nueva=l;
       const r=judge(l);
       efectoResultado(r&&r.hit);
-      if(S.phase=='over')finalSonido();
+      if(S.phase=='over'){finalSonido();if(typeof registrarResultado==='function')registrarResultado('ahorcado',S.won?'win':'loss')}
       render();return;
     }
     c.send({type:'guess',l});
@@ -252,7 +252,7 @@ MODS.ahorcado=(()=>{
         const antes=S.phase;
         applyState(d);
         efectoResultado(d.hits.includes(d.l));
-        if(S.phase=='over'&&antes!='over')finalSonido();
+        if(S.phase=='over'&&antes!='over'){finalSonido();if(!S.amSetter&&typeof registrarResultado==='function')registrarResultado('ahorcado',S.won?'win':'loss')}
         render();return;
       }
       if(d.type=='swap')swapRoles();

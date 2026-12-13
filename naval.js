@@ -155,6 +155,7 @@ MODS.naval=(()=>{
   }
   function finish(won){
     S.over=true;S.won=won;
+    if(typeof registrarResultado==='function')registrarResultado('naval',won?'win':'loss');
     if(won){sound.win();confetti()}else sound.draw();
     render();
   }

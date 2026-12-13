@@ -129,9 +129,11 @@ MODS.conecta4=(()=>{
     const w=winLine(S.b);
     if(w){
       S.over=true;S.won=S.turn;S.line=w;
+      if(typeof registrarResultado==='function')registrarResultado('conecta4',S.won==S.me?'win':'loss');
       if(S.won==S.me){sound.win();confetti()}else sound.draw();
     }else if(!legalCols(S.b).length){
       S.over=true;S.won=null;sound.draw();
+      if(typeof registrarResultado==='function')registrarResultado('conecta4','draw');
     }else S.turn=opp(S.turn);
     render();
     maybeCpu();

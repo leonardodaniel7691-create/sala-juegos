@@ -120,6 +120,7 @@ MODS.triqui=(()=>{
   }
   function endGame(s,w){
     S.over=true;
+    if(typeof registrarResultado==='function')registrarResultado('triqui',w?(s==S.me?'win':'loss'):'draw');
     if(w){
       w.forEach(k=>cells[k].classList.add('win'));drawLine(w);
       S.sw[s]++;sound.win();confetti();

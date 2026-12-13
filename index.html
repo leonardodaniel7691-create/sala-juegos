@@ -122,6 +122,13 @@ body.sin-sesion #login{display:block}
  <div id="onl"></div>
 </div>
 <div class="card">
+ <h2>🏆 Ranking de amigos</h2>
+ <div class="row" id="rkjuegos"></div>
+ <div class="row" style="justify-content:flex-end"><button class="sec" id="rkact" style="flex:0 0 auto;margin-top:0">🔄 Actualizar</button></div>
+ <div id="rank" style="margin-top:6px"></div>
+ <div id="fstats" style="margin-top:10px"></div>
+</div>
+<div class="card">
  <h2>🕹️ Juegos</h2>
  <div class="muted" id="ghint"></div>
  <div class="games" id="games"></div>
@@ -319,12 +326,12 @@ function invitar(f){
 const MODS={};
 /* Cada juego vive en juegos/<id>.js. Sube la versión (v) al cambiarlo para que el navegador lo recargue. */
 const GAMES=[
-  {id:'triqui',name:'Triqui',icon:'⭕❌',ok:true,v:1},
-  {id:'naval',name:'Batalla naval',icon:'🚢',ok:true,v:2},
-  {id:'damas',name:'Damas',icon:'♟️',ok:true,v:1},
-  {id:'conecta4',name:'Conecta 4',icon:'🔴🟡',ok:true,v:1},
-  {id:'ahorcado',name:'Ahorcado',icon:'🔤',ok:true,v:3},
-  {id:'carreras',name:'Carreras',icon:'🏎️',ok:true,v:2}
+  {id:'triqui',name:'Triqui',icon:'⭕❌',ok:true,v:2},
+  {id:'naval',name:'Batalla naval',icon:'🚢',ok:true,v:3},
+  {id:'damas',name:'Damas',icon:'♟️',ok:true,v:2},
+  {id:'conecta4',name:'Conecta 4',icon:'🔴🟡',ok:true,v:2},
+  {id:'ahorcado',name:'Ahorcado',icon:'🔤',ok:true,v:4},
+  {id:'carreras',name:'Carreras',icon:'🏎️',ok:true,v:3}
 ];
 let queued=[];
 function injectCSS(css){
@@ -434,12 +441,68 @@ window.addEventListener('presencia-lista',()=>{
     $('micodigo').textContent='Tu código de amigo: '+p.code;
     if(!suscrito){
       suscrito=true;
-      Presencia.onFriends(l=>{amigos=l;renderFriends();showRoom()});
+      Presencia.onFriends(l=>{amigos=l;renderFriends();showRoom();cargarRanking()});
       Presencia.onRequests(l=>{solicitudes=l;renderRequests()});
       Presencia.onInvite(mostrarInvite);
+      pintarJuegosRank();
+      cargarRanking();
     }
   });
 });
+
+/* ===== Estadísticas y ranking ===== */
+function registrarResultado(juego,r){
+  if(window.Presencia&&Presencia.uid)Presencia.registrarResultado(juego,r);
+}
+const JUEGOS_RANK=[{id:'triqui',n:'⭕ Triqui'},{id:'naval',n:'🚢 Naval'},{id:'damas',n:'♟️ Damas'},{id:'conecta4',n:'🔴 Conecta 4'},{id:'ahorcado',n:'🔤 Ahorcado'},{id:'carreras',n:'🏎️ Carreras'}];
+let rkJuego='triqui';
+function pintarJuegosRank(){
+  const box=$('rkjuegos');box.innerHTML='';
+  JUEGOS_RANK.forEach(j=>{
+    const b=document.createElement('button');b.className='chip'+(j.id==rkJuego?' on':'');b.textContent=j.n;
+    b.onclick=()=>{rkJuego=j.id;pintarJuegosRank();cargarRanking()};
+    box.appendChild(b);
+  });
+}
+async function cargarRanking(){
+  if(!window.Presencia||!Presencia.uid)return;
+  const uids=[Presencia.uid,...amigos.map(a=>a.uid)];
+  const datos=await Presencia.statsDe(uids);
+  const filas=uids.map(u=>{
+    const es=u==Presencia.uid;
+    const f=es?{name:'Tú',avatar:miAvatar}:(amigos.find(a=>a.uid==u)||{name:'Amigo',avatar:'🙂'});
+    const s=(datos[u]&&datos[u][rkJuego])||{w:0,l:0,d:0};
+    const total=(s.w||0)+(s.l||0)+(s.d||0);
+    return{u,es,name:f.name,avatar:f.avatar,w:s.w||0,l:s.l||0,d:s.d||0,pct:total?Math.round((s.w||0)/total*100):0};
+  }).sort((a,b)=>b.w-a.w||b.pct-a.pct);
+  const box=$('rank');box.innerHTML='';
+  if(!filas.some(f=>f.w+f.l+f.d>0)){box.innerHTML='<div class="muted">Aún no hay partidas en este juego.</div>';return}
+  filas.forEach((f,i)=>{
+    const r=document.createElement('div');r.className='row';r.style.cursor='pointer';
+    const pos=document.createElement('span');pos.textContent=(i+1)+'.';pos.style.width='1.6em';
+    const nom=document.createElement('span');nom.style.flex='1';nom.textContent=f.avatar+' '+f.name;
+    const sc=document.createElement('span');sc.className='muted';sc.textContent=f.w+'G · '+f.l+'P · '+f.d+'E · '+f.pct+'%';
+    r.append(pos,nom,sc);
+    r.onclick=()=>verFicha(f.u,f.name,f.avatar);
+    box.appendChild(r);
+  });
+}
+async function verFicha(u,name,avatar){
+  const box=$('fstats');box.innerHTML='';
+  const datos=await Presencia.statsDe([u]);
+  const st_=datos[u]||{};
+  const t=document.createElement('div');t.style.fontWeight='700';t.style.marginBottom='6px';t.textContent='📊 Estadísticas de '+avatar+' '+name;
+  box.appendChild(t);
+  JUEGOS_RANK.forEach(j=>{
+    const s=st_[j.id]||{w:0,l:0,d:0,racha:0,mejor:0};
+    const l=document.createElement('div');l.className='muted';
+    l.textContent=j.n+': '+(s.w||0)+' victorias · '+(s.l||0)+' derrotas · '+(s.d||0)+' empates · racha '+(s.racha||0)+' (mejor '+(s.mejor||0)+')';
+    box.appendChild(l);
+  });
+  const c=document.createElement('button');c.className='sec';c.textContent='Cerrar';c.onclick=()=>{box.innerHTML=''};
+  box.appendChild(c);
+}
+$('rkact').onclick=()=>cargarRanking();
 
 /* ===== Inicio ===== */
 renderFriends();

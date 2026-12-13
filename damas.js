@@ -126,7 +126,10 @@ MODS.damas=(()=>{
     if(!remote&&S.mode=='online')c.send({type:'mv',path:mv.path});
     S.turn=opp(S.turn);
     checkNext();
-    if(S.over){if(S.won==S.me){sound.win();confetti()}else sound.draw()}
+    if(S.over){
+      if(typeof registrarResultado==='function')registrarResultado('damas',S.won==S.me?'win':'loss');
+      if(S.won==S.me){sound.win();confetti()}else sound.draw()
+    }
     render();
     maybeCpu();
   }

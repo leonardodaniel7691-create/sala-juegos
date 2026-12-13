@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {getDatabase,ref,set,get,update,onValue,onDisconnect,remove} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
+import {getDatabase,ref,set,get,update,onValue,onDisconnect,remove,runTransaction} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,GoogleAuthProvider,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import {getMessaging,getToken} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
 
@@ -127,6 +127,20 @@ window.Presencia={
   async invitar(otro,codigo){
     await set(ref(db,'invites/'+otro),{from:perfil.name,code:codigo,t:Date.now()});
     return (await get(ref(db,'users/'+otro+'/token'))).val();
+  },
+  registrarResultado(juego,r){
+    if(!uid)return;
+    runTransaction(ref(db,'stats/'+uid+'/'+juego),v=>{
+      v=v||{w:0,l:0,d:0,racha:0,mejor:0};
+      if(r=='win'){v.w++;v.racha=Math.max(0,v.racha||0)+1;v.mejor=Math.max(v.mejor||0,v.racha)}
+      else if(r=='loss'){v.l++;v.racha=Math.min(0,v.racha||0)-1}
+      else{v.d++;v.racha=0}
+      return v;
+    }).catch(()=>{});
+  },
+  statsDe(uids){
+    return Promise.all(uids.map(u=>get(ref(db,'stats/'+u)).then(x=>[u,x.val()||{}]).catch(()=>[u,{}])))
+      .then(a=>Object.fromEntries(a));
   },
   async activarAvisos(){
     if(!('serviceWorker' in navigator)||!('Notification' in window)||!messaging)

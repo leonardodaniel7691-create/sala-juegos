@@ -187,6 +187,7 @@ MODS.carreras=(()=>{
   function terminar(){
     const yo=S.yo.fin,rv=S.rival.fin;
     const ganaste=rv==null||yo<rv;
+    if(typeof registrarResultado==='function')registrarResultado('carreras',ganaste?'win':'loss');
     if(ganaste){beep(880,.3);setTimeout(()=>beep(1175,.4),150)}else beep(220,.5);
     q('#cSt').textContent=ganaste?'🏆 ¡Ganaste la carrera!':'🏁 Perdiste la carrera';
     q('#cNext').classList.toggle('hide',!(S.mode=='cpu'||c.role()=='host'));
