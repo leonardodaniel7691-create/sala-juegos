@@ -63,6 +63,8 @@ h2{color:#5ff0ff;text-shadow:0 0 8px rgba(95,240,255,.5)}
 body.sin-sesion main>*:not(#login){display:none!important}
 #login{display:none}
 body.sin-sesion #login{display:block}
+#rkjuegos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#rkjuegos .chip{padding:8px 4px;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 </style></head><body class="sin-sesion"><main>
 <div class="card" id="login">
  <h2>👋 Entra a Sala de juegos</h2>
@@ -459,7 +461,7 @@ let rkJuego='triqui';
 function pintarJuegosRank(){
   const box=$('rkjuegos');box.innerHTML='';
   JUEGOS_RANK.forEach(j=>{
-    const b=document.createElement('button');b.className='chip'+(j.id==rkJuego?' on':'');b.textContent=j.n;
+    const b=document.createElement('button');b.className='chip'+(j.id==rkJuego?' on':'');b.textContent=j.n;b.title=j.n;
     b.onclick=()=>{rkJuego=j.id;pintarJuegosRank();cargarRanking()};
     box.appendChild(b);
   });
